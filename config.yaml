@@ -1,0 +1,79 @@
+model:
+#  name: ollama/qwen3:14b
+  name: ollama/qwen2.5-coder:7b
+  temperature: 0.2
+  max_tokens: 10000
+
+repositories:
+  - name: app
+    role: Spring Boot API service
+    repo_url: git@github.com:romannick/java-spring-playground.git
+    local_path: ./workspaces/java-spring-playground
+    default_branch: main
+    primary: true
+    branch_strategy: create
+    test_commands:
+      - ./mvnw test
+      - mvn test
+      - ./gradlew test
+      - gradle test
+    edit_policy:
+      allow:
+        - src/main/**
+        - src/test/**
+      require_approval:
+        - pom.xml
+        - build.gradle
+        - build.gradle.kts
+      deny:
+        - secrets/**
+        - '**/production.properties'
+
+semantic_index:
+  enabled: true
+  chunk_size: 1200
+  chunk_overlap: 150
+  top_k: 8
+
+execution:
+  max_repair_attempts: 3
+  require_review_approval_to_commit: true
+
+github:
+  create_pr: true
+
+environment:
+  index_root: ./.sweagent/indexes
+  git_enabled: true
+  protected_files:
+    - .git/**
+    - .github/workflows/**
+    - pom.xml
+    - build.gradle
+    - build.gradle.kts
+    - settings.gradle
+    - settings.gradle.kts
+    - package-lock.json
+    - yarn.lock
+  allow_protected_edits: false
+
+logging:
+  log_dir: ./logs
+
+costs:
+  input_per_1m: 0.0
+  output_per_1m: 0.0
+
+agents:
+  solutions_architect:
+    system_template: prompts/architect_system.md
+    instance_template: prompts/architect_instance.md
+    max_steps: 2
+  backend_engineer:
+    system_template: prompts/backend_system.md
+    instance_template: prompts/backend_instance.md
+    max_steps: 12
+  reviewer:
+    system_template: prompts/reviewer_system.md
+    instance_template: prompts/reviewer_instance.md
+    max_steps: 2
